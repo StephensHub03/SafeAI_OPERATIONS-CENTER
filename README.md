@@ -20,7 +20,9 @@ Open the Vite URL printed in the terminal (normally http://127.0.0.1:5173). The 
 - `tests/test_api.py`: API, filtering and data quality tests.
 - `frontend/src/App.test.tsx`: dashboard loading test.
 
-The API accepts `service`, partial service-name `search`, and `start`/`end` query parameters (ISO dates) on usage, summary and services endpoints. The UI passes the service, partial service-name search and date filters to all dashboard endpoints, so summary metrics, charts, service rows, insights and scoped data-quality findings follow the same selection.
+The API accepts `service`, partial service-name `search`, and `start`/`end` query parameters (ISO dates) on usage, summary and services endpoints. The UI passes the service, partial service-name search and date filters to all dashboard endpoints, so summary metrics, charts, service rows, insights and scoped data-quality findings follow the same selection. Data quality is returned within `/api/summary` and `/api/usage`; there is no separate data-quality endpoint.
+
+In production, API calls use `VITE_API_URL` as the backend origin and append `/api`. The deployed backend origin is the production fallback. For another deployment, set `VITE_API_URL` on the frontend build environment to the backend origin (for example, `https://api.example.com`, without a route suffix). Locally, the API base remains `/api` and Vite proxies it to FastAPI on port 8000.
 
 ## Data handling and operational rules
 

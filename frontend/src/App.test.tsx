@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import App, { servicesByErrorRate } from './App';
+import { PRODUCTION_API_ORIGIN, resolveApiBaseUrl } from './api';
 
 const quality={raw_record_count:2,deduplicated_record_count:1,duplicate_records:[],service_name_variants:{},missing_latency_records:[],negative_cost_records:[],missing_daily_records:[],suspicious_records:[]};
 const summary={requests:1000,errors:5,error_rate:.005,cost_usd:10,average_p95_ms:30,raw_record_count:2,deduplicated_record_count:1,daily:[{date:'2026-10-01',requests:1000,errors:5,error_rate:.005,average_p95_ms:30}],data_quality:quality,insights:[]};
@@ -38,7 +39,7 @@ describe('dashboard',()=>{
   vi.stubGlobal('fetch',vi.fn(()=>Promise.resolve({ok:true,headers:{get:()=> 'text/html'}})));
   render(<App/>);
   await waitFor(()=>expect(screen.getByText('Dashboard data unavailable')).toBeTruthy());
-  expect(screen.getByText(/FastAPI is running on port 8000/)).toBeTruthy();
+  expect(screen.getByText(/Check VITE_API_URL/)).toBeTruthy();
  });
  it('shows its loading state while API data is pending',()=>{
   vi.stubGlobal('fetch',vi.fn(()=>new Promise(()=>{})));
@@ -52,5 +53,11 @@ describe('dashboard',()=>{
   ]);
   expect(sorted.map(service=>service.service)).toEqual(['search','auth-api']);
   expect(sorted.map(service=>service.error_rate_percent)).toEqual([1.2,.2]);
+ });
+ it('uses the production backend origin and retains the local Vite proxy path',()=>{
+  expect(resolveApiBaseUrl({PROD:true})).toBe(`${PRODUCTION_API_ORIGIN}/api`);
+  expect(resolveApiBaseUrl({PROD:true,VITE_API_URL:'https://api.example.test/'})).toBe('https://api.example.test/api');
+  expect(resolveApiBaseUrl({PROD:true,VITE_API_URL:'https://api.example.test/api/'})).toBe('https://api.example.test/api');
+  expect(resolveApiBaseUrl({PROD:false})).toBe('/api');
  });
 });

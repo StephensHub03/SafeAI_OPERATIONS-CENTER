@@ -27,6 +27,16 @@ def test_health_and_api_shapes():
     assert client.get("/api/usage").json()["count"] == 241
 
 
+def test_deployed_frontend_origin_is_allowed_by_cors():
+    origin = "https://safeai-operations-center.onrender.com"
+    response = client.options("/api/summary", headers={
+        "Origin": origin,
+        "Access-Control-Request-Method": "GET",
+    })
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == origin
+
+
 def test_service_normalization_and_filtering():
     assert normalize_service(" Payments-API ") == "payments-api"
     records = load_records()
